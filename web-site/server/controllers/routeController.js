@@ -173,3 +173,38 @@ export async function manualGenerate(req, res) {
     return res.status(500).json({ error: "Internal server error" })
   }
 }
+
+// ✅ LOG FUEL — optional driver fuel recording (does NOT block route completion)
+export async function logFuel(req, res) {
+  try {
+    const { routeId } = req.params
+    const { startingFuelLiters, endingFuelLiters } = req.body
+
+    if (!mongoose.Types.ObjectId.isValid(routeId)) {
+      return res.status(400).json({ error: "Invalid routeId" })
+    }
+
+    const route = await CollectionRoute.findById(routeId)
+    if (!route) return res.status(404).json({ error: "Route not found" })
+
+    if (route.assignedDriverId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ error: "Forbidden: not your route" })
+    }
+
+    if (startingFuelLiters != null) {
+      const v = parseFloat(startingFuelLiters)
+      if (isNaN(v) || v < 0) return res.status(400).json({ error: "startingFuelLiters must be a non-negative number" })
+      route.startingFuelLiters = v
+    }
+    if (endingFuelLiters != null) {
+      const v = parseFloat(endingFuelLiters)
+      if (isNaN(v) || v < 0) return res.status(400).json({ error: "endingFuelLiters must be a non-negative number" })
+      route.endingFuelLiters = v
+    }
+
+    await route.save()
+    return res.status(200).json({ success: true, message: "Fuel data recorded." })
+  } catch (err) {
+    return res.status(500).json({ error: "Internal server error" })
+  }
+}

@@ -34,6 +34,17 @@ const CollectionRouteSchema = new mongoose.Schema(
     },
     stops: [StopSchema],
     totalDistanceKm: { type: Number, required: true },
+
+    // Baseline distances — populated at route-generation time
+    // unoptimizedDistanceKm: haversine distance in naive (DB-query) stop order before TSP optimisation
+    unoptimizedDistanceKm: { type: Number },
+    // baselineDistanceKm: road-adjusted naive distance (unoptimizedKm × road_factor); used as "original route" in savings calculations
+    baselineDistanceKm: { type: Number },
+
+    // Optional driver fuel logging (does not block route completion)
+    startingFuelLiters: { type: Number },
+    endingFuelLiters:   { type: Number },
+
     status: {
       type: String,
       enum: ["pending", "in_progress", "completed"],
