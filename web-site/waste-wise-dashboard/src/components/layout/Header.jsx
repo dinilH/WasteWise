@@ -17,6 +17,7 @@ function Header() {
       <nav className="hidden md:flex gap-4">
         <Link to="/">Home</Link>
         <Link to="/about">About</Link>
+        <Link to="/services">Services</Link>
         <Link to="/news">News</Link>
         <Link to="/documents">Documents</Link>
         <Link to="/contact">Contact</Link>
