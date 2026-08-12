@@ -4,6 +4,8 @@ import Layout from "./components/layout/Layout";
 import Home from "./pages/Home";
 import About from "./pages/About";
 
+import Services from "./pages/Services";
+import ReportWasteIssue from "./pages/ReportWasteIssue";
 import News from "./pages/News";
 import Documents from "./pages/Documents";
 import Contact from "./pages/Contact";
@@ -20,6 +22,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         
+        <Route path="/services" element={<Services />} />
+        <Route path="/reports" element={<ReportWasteIssue />} />
         <Route path="/news" element={<News />} />
         <Route path="/documents" element={<Documents />} />
         <Route path="/contact" element={<Contact />} />

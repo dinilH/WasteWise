@@ -9,6 +9,8 @@ import uploadRoutes from "./routes/uploadRoutes.js";
 import fileUpload from "express-fileupload";
 import wasteRoutes from "./routes/wasteRoutes.js";
 import routeRoutes from "./routes/routeRoutes.js";
+import wasteIssueRoutes from "./routes/wasteIssueRoutes.js";
+import savingsRoutes from "./routes/savingsRoutes.js";
 import "./jobs/routeOptimizer.job.js";
 
 
@@ -30,6 +32,8 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/waste", wasteRoutes);
 app.use("/api/routes", routeRoutes);
+app.use("/api/reports", wasteIssueRoutes);
+app.use("/api/savings", savingsRoutes);
 
 // 🔹 Root Route
 app.get("/", (req, res) => {

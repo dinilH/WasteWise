@@ -50,7 +50,19 @@ export async function generateRouteForZone(zone, collectionDate, driverId) {
   // CMC (Colombo Municipal Council) coordinates: [longitude, latitude]
   const depot = [79.8638, 6.9158];
 
-  // 1. Run straight-line Nearest Neighbor TSP as a fallback ordering
+  // 1a. Compute NAIVE haversine distance (stops in raw DB-query order, before any TSP).
+  //     This is stored as the baseline for savings calculations.
+  let unoptimizedDistanceKm = 0;
+  if (stops.length > 0) {
+    let naiveDist = haversine(depot, stops[0].coordinates);
+    for (let k = 0; k < stops.length - 1; k++) {
+      naiveDist += haversine(stops[k].coordinates, stops[k + 1].coordinates);
+    }
+    naiveDist += haversine(stops[stops.length - 1].coordinates, depot);
+    unoptimizedDistanceKm = parseFloat((naiveDist / 1000).toFixed(2));
+  }
+
+  // 1b. Run straight-line Nearest Neighbor TSP as a fallback ordering
   const {
     orderedStops: nnOrderedStops,
     totalDistanceKm: straightLineDistanceKm,
@@ -59,6 +71,7 @@ export async function generateRouteForZone(zone, collectionDate, driverId) {
   let optimizedPolyline = [];
   let totalDistanceKm = straightLineDistanceKm;
   let stopsWithTime = [];
+  let baselineDistanceKm = null; // road-adjusted naive baseline (computed after OSRM)
 
   const START_MINUTES = 480;
   const MINUTES_PER_STOP = 5; // Service time per stop in minutes
@@ -146,8 +159,17 @@ export async function generateRouteForZone(zone, collectionDate, driverId) {
     });
 
     totalDistanceKm = parseFloat((accumulatedMeters / 1000).toFixed(2));
+
+    // Compute road-adjusted baseline: apply the route's own road factor to the naive haversine distance.
+    // roadFactor = totalDistanceKm (road) / straightLineDistanceKm (haversine of optimized order)
+    // This estimates what the unoptimized route WOULD cost on real roads.
+    if (straightLineDistanceKm > 0 && unoptimizedDistanceKm > 0) {
+      const roadFactor = totalDistanceKm / straightLineDistanceKm;
+      baselineDistanceKm = parseFloat((unoptimizedDistanceKm * roadFactor).toFixed(2));
+    }
+
     console.log(
-      `[RouteOptimizer] OSRM per-segment routing completed for Zone ${zone}. Distance: ${totalDistanceKm} km.`,
+      `[RouteOptimizer] OSRM per-segment routing completed for Zone ${zone}. Distance: ${totalDistanceKm} km. Baseline: ${baselineDistanceKm} km. Naive: ${unoptimizedDistanceKm} km.`,
     );
   } catch (err) {
     console.error(
@@ -184,6 +206,8 @@ export async function generateRouteForZone(zone, collectionDate, driverId) {
       assignedDriverId: driverId,
       stops: stopsWithTime,
       totalDistanceKm,
+      unoptimizedDistanceKm,
+      baselineDistanceKm,
       optimizedPolyline,
       skippedUserIds,
       status: "pending",

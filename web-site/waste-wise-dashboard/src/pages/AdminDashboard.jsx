@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import FuelSavingsDashboard from "./FuelSavingsDashboard";
 
 import {
   MapContainer,
@@ -930,6 +931,16 @@ function AdminDashboard() {
           >
             Route Preview
           </button>
+          <button
+            onClick={() => setActiveTab("savings")}
+            className={`px-5 py-2 rounded-2xl font-bold text-sm ${
+              activeTab === "savings"
+                ? "bg-emerald-600 text-white"
+                : "bg-slate-100 text-slate-600"
+            }`}
+          >
+            ⛽ Fuel &amp; Cost Savings
+          </button>
         </div>
 
         {/* TAB: RESIDENT MAP (existing) */}
@@ -1210,6 +1221,12 @@ function AdminDashboard() {
             )}
           </div>
         )}
+
+        {/* TAB: FUEL & COST SAVINGS */}
+        {activeTab === "savings" && (
+          <FuelSavingsDashboard token={getToken()} />
+        )}
+
       </div>
 
     </div>
