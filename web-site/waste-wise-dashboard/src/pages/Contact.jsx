@@ -1,6 +1,62 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const Contact = () => {
+  // 🔹 1. Form State Management
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    department: 'General Administration',
+    caseDescription: '',
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(null);
+
+  // 🔹 2. Handle Input Changes
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  // 🔹 3. Handle Form Submission to Backend API
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setStatusMessage(null);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/inquiries', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setStatusMessage({ type: 'success', text: '✅ Inquiry dispatched successfully!' });
+        // Reset form inputs after successful submission
+        setFormData({
+          fullName: '',
+          email: '',
+          department: 'General Administration',
+          caseDescription: '',
+        });
+      } else {
+        setStatusMessage({ type: 'error', text: `❌ ${data.message || 'Submission failed.'}` });
+      }
+    } catch (error) {
+      console.error('API Error:', error);
+      setStatusMessage({ type: 'error', text: '❌ Could not connect to backend server. Make sure it is running.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // SVG Icons for professional look
   const Icons = {
     MapPin: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
@@ -135,33 +191,80 @@ const Contact = () => {
                 <h3 className="text-3xl font-black text-slate-900 mb-2">Official Inquiry Portal</h3>
                 <p className="text-slate-400">Formal requests are documented and tracked via our internal CRM.</p>
               </div>
+
+              {/* Status Alert Banner */}
+              {statusMessage && (
+                <div className={`mb-6 p-4 rounded-2xl font-bold text-sm ${
+                  statusMessage.type === 'success' 
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+                    : 'bg-rose-50 text-rose-700 border border-rose-200'
+                }`}>
+                  {statusMessage.text}
+                </div>
+              )}
               
-              <form className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-3">
                   <label className="text-xs font-black text-slate-500 uppercase tracking-widest ml-1">Full Name</label>
-                  <input type="text" className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:ring-4 focus:ring-blue-50 focus:border-blue-400 transition-all outline-none" placeholder="Kamal Perera" />
+                  <input 
+                    type="text" 
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:ring-4 focus:ring-blue-50 focus:border-blue-400 transition-all outline-none" 
+                    placeholder="Kamal Perera" 
+                  />
                 </div>
+
                 <div className="space-y-3">
                   <label className="text-xs font-black text-slate-500 uppercase tracking-widest ml-1">Email Address</label>
-                  <input type="email" className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:ring-4 focus:ring-blue-50 focus:border-blue-400 transition-all outline-none" placeholder="name@email.com" />
+                  <input 
+                    type="email" 
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:ring-4 focus:ring-blue-50 focus:border-blue-400 transition-all outline-none" 
+                    placeholder="name@email.com" 
+                  />
                 </div>
+
                 <div className="md:col-span-2 space-y-3">
                   <label className="text-xs font-black text-slate-500 uppercase tracking-widest ml-1">Department of Interest</label>
-                  <select className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-blue-400 outline-none appearance-none cursor-pointer">
-                    <option>General Administration</option>
-                    <option>Waste & Sanitation Services</option>
-                    <option>Road Maintenance & Infrastructure</option>
-                    <option>Revenue & Billing Inquiries</option>
-                    <option>Health & Environment</option>
+                  <select 
+                    name="department"
+                    value={formData.department}
+                    onChange={handleChange}
+                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-blue-400 outline-none appearance-none cursor-pointer"
+                  >
+                    <option value="General Administration">General Administration</option>
+                    <option value="Waste Management">Waste Management</option>
+                    <option value="Urban Infrastructure">Urban Infrastructure</option>
+                    <option value="Emergency Services">Emergency Services</option>
                   </select>
                 </div>
+
                 <div className="md:col-span-2 space-y-3">
                   <label className="text-xs font-black text-slate-500 uppercase tracking-widest ml-1">Case Description</label>
-                  <textarea rows="6" className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-blue-400 outline-none resize-none" placeholder="Describe the situation or request in detail..."></textarea>
+                  <textarea 
+                    name="caseDescription"
+                    rows="6" 
+                    value={formData.caseDescription}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-blue-400 outline-none resize-none" 
+                    placeholder="Describe the situation or request in detail..."
+                  ></textarea>
                 </div>
+
                 <div className="md:col-span-2 pt-4">
-                  <button className="group w-full md:w-max px-12 py-5 bg-slate-900 hover:bg-blue-600 text-white rounded-2xl font-bold shadow-xl shadow-slate-200 transition-all flex items-center justify-center gap-3 active:scale-95">
-                    Dispatch Message <Icons.Send />
+                  <button 
+                    type="submit"
+                    disabled={loading}
+                    className="group w-full md:w-max px-12 py-5 bg-slate-900 hover:bg-blue-600 text-white rounded-2xl font-bold shadow-xl shadow-slate-200 transition-all flex items-center justify-center gap-3 active:scale-95 disabled:opacity-50"
+                  >
+                    {loading ? 'Dispatching...' : 'Dispatch Message'} <Icons.Send />
                   </button>
                 </div>
               </form>
