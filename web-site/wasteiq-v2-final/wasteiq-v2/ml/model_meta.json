@@ -1,0 +1,112 @@
+{
+  "r2": 0.992,
+  "mae": 129.7,
+  "rmse": 220.3,
+  "zones": [
+    "Zone_A",
+    "Zone_B",
+    "Zone_C",
+    "Zone_D"
+  ],
+  "days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday"
+  ],
+  "fleet": [
+    {
+      "name": "Truck_15T",
+      "capacity": 15000
+    },
+    {
+      "name": "Truck_8T",
+      "capacity": 8000
+    },
+    {
+      "name": "Truck_3T",
+      "capacity": 3000
+    },
+    {
+      "name": "Truck_2T",
+      "capacity": 2000
+    }
+  ],
+  "features": [
+    "zone_enc",
+    "season_enc",
+    "month",
+    "month_sin",
+    "month_cos",
+    "week_num",
+    "week_sin",
+    "week_cos",
+    "day_idx",
+    "households",
+    "lag7",
+    "lag14",
+    "waste_per_hh"
+  ],
+  "zone_base": {
+    "Zone_A": 4500,
+    "Zone_B": 7200,
+    "Zone_C": 2800,
+    "Zone_D": 1800
+  },
+  "zone_coords": {
+    "Zone_A": [
+      6.9271,
+      79.8612
+    ],
+    "Zone_B": [
+      6.95,
+      79.88
+    ],
+    "Zone_C": [
+      6.89,
+      79.85
+    ],
+    "Zone_D": [
+      6.97,
+      79.92
+    ]
+  },
+  "depot_coords": [
+    6.92,
+    79.87
+  ],
+  "zone_route_km": {
+    "Zone_A": 18.5,
+    "Zone_B": 22.0,
+    "Zone_C": 15.0,
+    "Zone_D": 25.0
+  },
+  "zone_max_weekly_kg": {
+    "Zone_A": 25000,
+    "Zone_B": 41000,
+    "Zone_C": 16500,
+    "Zone_D": 9000
+  },
+  "fleet_specs": {
+    "small": {
+      "capacity_kg": 2000,
+      "fuel_l_per_100km": 12,
+      "truck_name": "Truck_2T"
+    },
+    "medium": {
+      "capacity_kg": 8000,
+      "fuel_l_per_100km": 18,
+      "truck_name": "Truck_8T"
+    },
+    "large": {
+      "capacity_kg": 15000,
+      "fuel_l_per_100km": 28,
+      "truck_name": "Truck_15T"
+    }
+  },
+  "available_fleet": {
+    "small": 2,
+    "medium": 2,
+    "large": 2
+  }
+}

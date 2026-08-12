@@ -31,6 +31,26 @@ app.get("/", (req, res) => {
   res.send("🚀 Waste Wise API is running...");
 });
 
+// 🔹 ML Prediction Proxy Endpoint
+// Proxies incoming /api/predict requests to the FastAPI ML service running on port 5000
+app.get("/api/predict", async (req, res) => {
+  try {
+    const week = req.query.week || "";
+    const response = await fetch(`http://127.0.0.1:5000/api/predict?week=${week}`);
+    if (!response.ok) {
+      throw new Error(`FastAPI responded with status ${response.status}`);
+    }
+    const data = await response.json();
+    return res.status(200).json(data);
+  } catch (error) {
+    console.error("FastAPI Connection Error:", error.message);
+    return res.status(500).json({
+      error: "Failed to connect to ML prediction service",
+      details: error.message,
+    });
+  }
+});
+
 // 🔹 API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/upload", uploadRoutes);
@@ -63,8 +83,8 @@ const connectDB = async () => {
   }
 };
 
-// 🔹 Start Server
-const PORT = process.env.PORT || 5000;
+// 🔹 Start Server (Port 5001 avoids collision with FastAPI running on 5000)
+const PORT = process.env.PORT || 5001;
 
 connectDB().then(() => {
   app.listen(PORT, () => {

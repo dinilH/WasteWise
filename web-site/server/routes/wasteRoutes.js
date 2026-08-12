@@ -7,7 +7,6 @@ import {
   markReady
 } from "../controllers/wasteController.js";
 
-
 const router = express.Router();
 
 // ✅ CREATE WASTE
